@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build
+      - name: Static build smoke
+        run: |
+          test -s dist/index.html
+          test -s dist/page-2.html
+          test -s dist/page-3.html
+          test -s dist/index.js
+          find dist/assets -name '*.css' | grep -q .
